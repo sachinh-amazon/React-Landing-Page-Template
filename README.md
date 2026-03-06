@@ -13,6 +13,38 @@
 This is a ReactJS based landing page template, fit for a startup company/service with a one page view. The design is inspired by a template from <a href="https://www.free-css.com/assets/files/free-css-templates/preview/page234/interact/">Free-CSS.com </a>
 All 'visual' data can be easily modified by changing the data.json file.
 
+## 🚀 AWS Deployment
+
+This project has been deployed to AWS using S3 and CloudFront.
+
+### **Live Deployment**
+🌐 **URL**: https://dd47pmwx9jyj3.cloudfront.net
+
+### **Deploy to AWS**
+To deploy this project to your own AWS account:
+
+```bash
+# Install dependencies
+npm install
+
+# Build the project
+npm run build
+
+# Deploy to AWS (requires AWS CLI and CDK configured)
+cd infra
+npm install
+npm run deploy
+```
+
+**Requirements**:
+- AWS CLI installed and configured
+- AWS CDK installed (`npm install -g aws-cdk`)
+- AWS credentials with appropriate permissions
+
+For detailed deployment information, see [DEPLOYMENT.md](./DEPLOYMENT.md)
+
+---
+
 ## Make it Yours!
 ### 1. Preps
 You will need to have <a href="https://nodejs.org/">Node JS</a> installed on your pc. 
