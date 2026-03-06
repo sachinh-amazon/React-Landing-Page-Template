@@ -9,6 +9,36 @@
 
 ### <a href="https://react-landing-page-template-93ne.vercel.app/">LIVE DEMO</a> 
 
+---
+
+## 🚀 AWS Deployment
+
+### Live Deployment
+This project is deployed on AWS using S3 and CloudFront CDN:
+
+**🌐 [https://d3extehvvmnq78.cloudfront.net](https://d3extehvvmnq78.cloudfront.net)**
+
+### Deploy to AWS
+To deploy your own copy to AWS:
+
+```bash
+# Install dependencies
+npm install
+
+# Deploy to AWS (requires AWS credentials)
+./scripts/deploy.sh
+```
+
+The deployment script will:
+- ✅ Build the React application
+- ✅ Create S3 bucket for hosting
+- ✅ Set up CloudFront CDN with HTTPS
+- ✅ Deploy your site automatically
+
+For more details, see [DEPLOYMENT.md](DEPLOYMENT.md)
+
+---
+
 ## Description
 This is a ReactJS based landing page template, fit for a startup company/service with a one page view. The design is inspired by a template from <a href="https://www.free-css.com/assets/files/free-css-templates/preview/page234/interact/">Free-CSS.com </a>
 All 'visual' data can be easily modified by changing the data.json file.
