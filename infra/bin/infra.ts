@@ -1,20 +1,35 @@
 #!/usr/bin/env node
-import * as cdk from 'aws-cdk-lib/core';
-import { InfraStack } from '../lib/infra-stack';
+import * as cdk from 'aws-cdk-lib';
+import { FrontendStack } from '../lib/frontend-stack';
 
 const app = new cdk.App();
-new InfraStack(app, 'InfraStack', {
-  /* If you don't specify 'env', this stack will be environment-agnostic.
-   * Account/Region-dependent features and context lookups will not work,
-   * but a single synthesized template can be deployed anywhere. */
 
-  /* Uncomment the next line to specialize this stack for the AWS Account
-   * and Region that are implied by the current CLI configuration. */
-  // env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: process.env.CDK_DEFAULT_REGION },
+// Get deployment ID from environment or use default
+const deploymentId = process.env.DEPLOYMENT_ID || 'React-Landing-Page-Template-1772800311';
+const buildOutputDir = process.env.BUILD_OUTPUT_DIR || '../build';
 
-  /* Uncomment the next line if you know exactly what Account and Region you
-   * want to deploy the stack to. */
-  // env: { account: '123456789012', region: 'us-east-1' },
+// Create the frontend stack with deployment-specific name
+const stackName = `ReactLandingPageTemplate-${deploymentId}`;
 
-  /* For more information, see https://docs.aws.amazon.com/cdk/latest/guide/environments.html */
+new FrontendStack(app, stackName, {
+  deploymentId: deploymentId,
+  buildOutputDir: buildOutputDir,
+  description: `Frontend infrastructure for React Landing Page Template (${deploymentId})`,
+  
+  // CloudFront requires ACM certificates to be in us-east-1
+  // We'll use environment-agnostic deployment for flexibility
+  env: {
+    account: process.env.CDK_DEFAULT_ACCOUNT,
+    region: process.env.CDK_DEFAULT_REGION || 'us-east-1',
+  },
+  
+  // Add stack tags
+  tags: {
+    Project: 'ReactLandingPageTemplate',
+    DeploymentId: deploymentId,
+    ManagedBy: 'CDK',
+    Environment: 'production',
+  },
 });
+
+app.synth();
