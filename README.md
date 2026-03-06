@@ -24,6 +24,45 @@ Change the data in the ```data.json``` file as well as add any images to ```publ
 You can also change styles by modifying the ```public/css``` files.
 If you need the contact form to work, you also need to create an EmailJS account, and modify the ```src/components/contact.jsx``` file to replace your own service ID, template ID and Public Key
 
+## 🚀 Deployment
+
+### Live Deployment
+This project is deployed to AWS using CloudFront CDN and S3:
+
+**Live URL:** [https://d1955rbqux8lmc.cloudfront.net](https://d1955rbqux8lmc.cloudfront.net)
+
+### Deploy to AWS
+To deploy this application to your own AWS account:
+
+```bash
+# 1. Build the application
+npm run build
+
+# 2. Deploy using AWS CDK
+cd infra
+npx cdk deploy --require-approval never \
+  -c deploymentId=React-Landing-Page-Template-1772816546
+```
+
+The deployment includes:
+- 🌐 CloudFront CDN for global distribution
+- 📦 S3 bucket for static hosting
+- 🔒 HTTPS enabled with automatic certificate
+- ⚡ Optimized caching and compression
+- 🔄 Automatic CloudFront cache invalidation
+
+For detailed deployment information, configuration, and management commands, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
+### Update Deployment
+After making changes to the application:
+
+```bash
+npm run build
+cd infra
+npx cdk deploy --require-approval never \
+  -c deploymentId=React-Landing-Page-Template-1772816546
+```
+
 ## Like this project?
 <a href="https://www.buymeacoffee.com/issaaf">Buy my a coffee ☕️</a>
 
