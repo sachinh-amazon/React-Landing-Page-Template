@@ -1,0 +1,67 @@
+DEPLOYMENT SCRIPT INFORMATION
+=============================
+
+Created: 2026-03-06
+Deployment ID: React-Landing-Page-Template-1772804835
+Stack Name: ReactLandingPageTemplate1772804835Stack
+
+FILES CREATED:
+--------------
+1. scripts/deploy.sh (148 lines, 5.3 KB)
+   - Main deployment automation script
+   - Executable bash script
+   - Handles full deployment workflow
+
+2. scripts/README.md (142 lines, 4.2 KB)
+   - Documentation for deployment scripts
+   - Usage instructions and troubleshooting
+
+3. DEPLOYMENT.md (299 lines, 7.9 KB)
+   - Complete deployment guide
+   - Architecture diagrams
+   - Manual deployment steps
+
+DEPLOYMENT WORKFLOW:
+-------------------
+Step 1: Check prerequisites (Node.js, npm, AWS CLI)
+Step 2: Install frontend dependencies (npm install)
+Step 3: Build frontend application (npm run build)
+Step 4: Install CDK dependencies (npm install in infra/)
+Step 5: Bootstrap CDK environment (cdk bootstrap)
+Step 6: Deploy CDK stack (cdk deploy)
+Step 7: Upload build files to S3 (aws s3 sync)
+Step 8: Invalidate CloudFront cache (aws cloudfront create-invalidation)
+
+KEY COMMANDS:
+------------
+Build: npm run build
+Bootstrap: npx cdk bootstrap aws://891377019637/us-east-1
+Deploy: npx cdk deploy ReactLandingPageTemplate1772804835Stack --require-approval never
+Upload: aws s3 sync build/ s3://{BUCKET_NAME}/ --delete
+Invalidate: aws cloudfront create-invalidation --distribution-id {DIST_ID} --paths "/*"
+
+OUTPUTS:
+--------
+- cdk-outputs.json: Contains DistributionUrl, BucketName, DistributionId
+- CloudFront URL: https://{distribution-id}.cloudfront.net
+- S3 Bucket: react-landing-page-react-landing-page-template-1772804835
+
+USAGE:
+------
+./scripts/deploy.sh
+
+With custom AWS profile:
+AWS_PROFILE=myprofile ./scripts/deploy.sh
+
+With custom region:
+AWS_REGION=us-west-2 ./scripts/deploy.sh
+
+VALIDATION:
+----------
+✓ Bash syntax validated
+✓ File permissions set correctly (755 for deploy.sh)
+✓ All required commands included
+✓ Error handling with 'set -e'
+✓ Colored output for better readability
+✓ Progress indicators for each step
+✓ Output file generation (cdk-outputs.json)
