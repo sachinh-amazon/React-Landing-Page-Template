@@ -13,6 +13,41 @@
 This is a ReactJS based landing page template, fit for a startup company/service with a one page view. The design is inspired by a template from <a href="https://www.free-css.com/assets/files/free-css-templates/preview/page234/interact/">Free-CSS.com </a>
 All 'visual' data can be easily modified by changing the data.json file.
 
+## Deployment
+
+### 🚀 Live Deployment
+This application is deployed on AWS using CloudFront and S3.
+
+**Live URL**: https://dz43qnddp5asa.cloudfront.net
+
+### Deploy to AWS
+To deploy this application to AWS, use the deployment script:
+
+```bash
+./scripts/deploy.sh
+```
+
+This will:
+1. Build the React application
+2. Sync files to S3
+3. Invalidate the CloudFront cache
+
+For detailed deployment documentation, see [DEPLOYMENT.md](./DEPLOYMENT.md)
+
+### Quick Deploy Commands
+```bash
+# Build and deploy
+npm run build
+aws s3 sync build/ s3://react-landing-page-template-react-landing-page-template-1772800/ --delete
+aws cloudfront create-invalidation --distribution-id E1QSPHXBZOFCKZ --paths "/*"
+```
+
+### Infrastructure
+- **CloudFront Distribution**: E1QSPHXBZOFCKZ
+- **S3 Bucket**: react-landing-page-template-react-landing-page-template-1772800
+- **Region**: eu-west-1
+- **Stack**: ReactLandingPageTemplate-React-Landing-Page-Template-1772800311
+
 ## Make it Yours!
 ### 1. Preps
 You will need to have <a href="https://nodejs.org/">Node JS</a> installed on your pc. 
