@@ -1,209 +1,253 @@
-# AWS Deployment Guide
+# Deployment Documentation
 
-This document describes how to deploy the React Landing Page Template to AWS using S3 and CloudFront.
+## 🚀 Live Deployment
 
-## Architecture
+**Website URL**: https://d3hjyzxp0fpq7h.cloudfront.net
 
-```
-┌─────────────┐      ┌──────────────────┐      ┌─────────────────┐
-│   Browser   │─────▶│   CloudFront     │─────▶│   S3 Bucket     │
-│   (User)    │      │   Distribution   │      │  (Static Files) │
-└─────────────┘      └──────────────────┘      └─────────────────┘
-                            │
-                            ▼
-                     ┌──────────────────┐
-                     │  CloudFront      │
-                     │  Function        │
-                     │  (URL Rewrite)   │
-                     └──────────────────┘
-```
+The React Landing Page Template has been successfully deployed to AWS using CloudFormation and CDK.
 
-## Deployment ID
+---
 
-**React-Landing-Page-Template-1772807429**
+## 📊 Stack Outputs
 
-This unique ID is used for all AWS resource naming to avoid conflicts.
+### CloudFormation Stack: `ReactLandingPageTemplate1772807429Stack`
 
-## AWS Resources Created
+| Output Key | Value | Description |
+|------------|-------|-------------|
+| **WebsiteURL** | `https://d3hjyzxp0fpq7h.cloudfront.net` | Live website URL |
+| **DistributionDomainName** | `d3hjyzxp0fpq7h.cloudfront.net` | CloudFront domain name |
+| **DistributionId** | `E2RVURZ17HUHBS` | CloudFront distribution ID |
+| **BucketName** | `rlpt-react-landing-page-template-1772807429-bucket` | S3 bucket name |
 
-### S3 Bucket
-- **Name**: `rlpt-react-landing-page-template-1772807429-bucket`
-- **Purpose**: Store static website files
-- **Access**: Private (accessed only via CloudFront OAI)
-- **Encryption**: S3-managed (AES256)
+### Export Names
 
-### CloudFront Distribution
-- **Purpose**: Global CDN for content delivery
-- **HTTPS**: Enforced (HTTP redirects to HTTPS)
-- **Compression**: Enabled (gzip/brotli)
-- **Caching**: Enabled for static assets
-- **Custom Error Pages**: 404/403 → index.html (SPA support)
+All outputs are exported for cross-stack references:
 
-### CloudFront Function
-- **Name**: `url-rewrite-React-Landing-Page-Template-1772807429`
-- **Purpose**: Handle client-side routing for React SPA
-- **Logic**: Rewrite requests without file extensions to /index.html
+- `React-Landing-Page-Template-1772807429-WebsiteURL`
+- `React-Landing-Page-Template-1772807429-DistributionDomainName`
+- `React-Landing-Page-Template-1772807429-DistributionId`
+- `React-Landing-Page-Template-1772807429-BucketName`
 
-### CloudFormation Stack
-- **Name**: `ReactLandingPageTemplate1772807429Stack`
-- **Description**: Complete infrastructure as code
-- **Outputs**: Bucket name, Distribution ID, Website URL
+---
 
-## Quick Start
+## 🏗️ Infrastructure Details
 
-### 1. Prerequisites
+### AWS Resources Deployed
 
-Ensure you have:
-- Node.js 14+ and npm
-- AWS CLI configured with credentials
-- AWS CDK installed globally
+- **S3 Bucket**: Static website content storage with server-side encryption (AES256)
+- **CloudFront Distribution**: Global CDN with HTTPS enabled
+- **CloudFront Function**: URL rewrite for SPA routing
+- **Origin Access Identity**: Secure S3 access from CloudFront
+- **Lambda Functions**: Deployment automation and S3 cleanup
+- **IAM Roles & Policies**: Service permissions for Lambda functions
+- **CloudWatch Logs**: 731-day log retention
+
+### Region
+
+**AWS Region**: `eu-west-1` (Europe - Ireland)
+
+---
+
+## ⚡ Quick Commands
+
+### View Stack Status
 
 ```bash
-# Install AWS CDK
-npm install -g aws-cdk
-
-# Configure AWS CLI
-aws configure
+aws cloudformation describe-stacks \
+  --stack-name ReactLandingPageTemplate1772807429Stack \
+  --region eu-west-1 \
+  --query 'Stacks[0].StackStatus' \
+  --output text
 ```
 
-### 2. Deploy
-
-Run the deployment script:
+### View Stack Outputs
 
 ```bash
-./scripts/deploy.sh
+aws cloudformation describe-stacks \
+  --stack-name ReactLandingPageTemplate1772807429Stack \
+  --region eu-west-1 \
+  --query 'Stacks[0].Outputs' \
+  --output table
 ```
 
-This will:
-1. Check prerequisites
-2. Install dependencies
-3. Build the React application
-4. Bootstrap CDK (if needed)
-5. Deploy to AWS
-6. Display the CloudFront URL
-
-### 3. Access Your Site
-
-After deployment completes, access your site at:
-```
-https://[distribution-id].cloudfront.net
-```
-
-The exact URL will be displayed at the end of deployment.
-
-## Manual Deployment Steps
-
-If you prefer to run commands manually:
-
-### Build Frontend
-```bash
-npm install
-npm run build
-```
-
-### Deploy Infrastructure
-```bash
-cd infra
-npm install
-npm run build
-npx cdk bootstrap  # First time only
-npx cdk deploy --require-approval never
-```
-
-## Configuration Files
-
-### infra/bin/infra.ts
-Entry point for CDK application with deployment ID configuration.
-
-### infra/lib/frontend-stack.ts
-CDK stack defining S3, CloudFront, and all AWS resources.
-
-### scripts/deploy.sh
-Automated deployment script with all steps.
-
-## Outputs
-
-After deployment, check `cdk-outputs.json` for:
-- **BucketName**: S3 bucket name
-- **DistributionId**: CloudFront distribution ID
-- **DistributionDomainName**: CloudFront domain
-- **WebsiteURL**: Full HTTPS URL to access the site
-
-## Updates
-
-To deploy updates:
+### View CloudFront Distribution Details
 
 ```bash
-# Make changes to your React code
-# Then re-run the deployment script
-./scripts/deploy.sh
+aws cloudfront get-distribution \
+  --id E2RVURZ17HUHBS \
+  --query 'Distribution.[Status,DomainName]' \
+  --output table
 ```
 
-The script will:
-- Rebuild the application
-- Deploy new files to S3
-- Invalidate CloudFront cache automatically
+### Invalidate CloudFront Cache (After Updates)
 
-## Cleanup
-
-To remove all AWS resources:
-
-```bash
-cd infra
-npx cdk destroy
-```
-
-This will delete:
-- CloudFront distribution
-- S3 bucket and all files
-- CloudFront function
-- All associated resources
-
-## Costs
-
-Estimated AWS costs (as of 2024):
-- **S3**: ~$0.023/GB/month storage
-- **CloudFront**: Free tier 1TB/month transfer, then ~$0.085/GB
-- **CloudFormation**: No charge
-- **Total**: Typically < $5/month for small sites within free tier
-
-## Troubleshooting
-
-### Deployment fails with "CDK not bootstrapped"
-```bash
-cd infra
-npx cdk bootstrap
-```
-
-### Build fails
-```bash
-# Clean and reinstall dependencies
-rm -rf node_modules package-lock.json
-npm install
-npm run build
-```
-
-### CloudFront shows 403 error
-- Check that S3 bucket policy allows CloudFront OAI access
-- Verify index.html exists in the S3 bucket
-- Wait a few minutes for CloudFront to propagate
-
-### Updates not showing
-CloudFront caches content. Wait 5-10 minutes or manually invalidate:
 ```bash
 aws cloudfront create-invalidation \
-  --distribution-id YOUR_DISTRIBUTION_ID \
+  --distribution-id E2RVURZ17HUHBS \
   --paths "/*"
 ```
 
-## Support
+### Sync New Build to S3
 
-For issues:
-1. Check CloudFormation console for stack events
-2. Review CDK deployment output for errors
-3. Verify AWS credentials and permissions
-4. Check the scripts/README.md for detailed troubleshooting
+```bash
+# Build the application
+npm run build
 
-## License
+# Sync to S3 bucket
+aws s3 sync dist/ s3://rlpt-react-landing-page-template-1772807429-bucket \
+  --region eu-west-1 \
+  --delete
 
-This deployment configuration is part of the React Landing Page Template project.
+# Invalidate CloudFront cache
+aws cloudfront create-invalidation \
+  --distribution-id E2RVURZ17HUHBS \
+  --paths "/*"
+```
+
+---
+
+## 🔄 Redeployment
+
+To redeploy infrastructure changes:
+
+```bash
+cd infra
+npx cdk deploy --require-approval never \
+  -c deploymentId=React-Landing-Page-Template-1772807429 \
+  --outputs-file cdk-outputs.json
+```
+
+---
+
+## 🗑️ Teardown
+
+To delete all AWS resources:
+
+```bash
+cd infra
+npx cdk destroy --force \
+  -c deploymentId=React-Landing-Page-Template-1772807429
+```
+
+**Warning**: This will permanently delete:
+- S3 bucket and all contents
+- CloudFront distribution
+- Lambda functions
+- IAM roles and policies
+- CloudWatch logs
+
+---
+
+## 📈 Monitoring
+
+### CloudWatch Metrics
+
+View CloudFront metrics in the AWS Console:
+- Navigate to: CloudFront → Distributions → `E2RVURZ17HUHBS` → Monitoring
+
+Key metrics to monitor:
+- Requests
+- Bytes Downloaded
+- Error Rate (4xx, 5xx)
+- Cache Hit Rate
+
+### CloudWatch Logs
+
+Lambda function logs are available in CloudWatch Logs:
+- Log Group: `/aws/lambda/ReactLandingPageTemplate1772807429Stack-*`
+- Retention: 731 days
+
+---
+
+## 🔒 Security Features
+
+- ✅ **HTTPS Enabled**: All traffic served over HTTPS
+- ✅ **Origin Access Identity**: S3 bucket not publicly accessible
+- ✅ **Server-Side Encryption**: S3 objects encrypted at rest (AES256)
+- ✅ **IAM Least Privilege**: Lambda functions have minimal required permissions
+- ✅ **CloudFront Security**: Default CloudFront SSL certificate
+
+---
+
+## 🌐 Custom Domain (Optional)
+
+To add a custom domain:
+
+1. **Request ACM Certificate** (in `us-east-1` for CloudFront):
+   ```bash
+   aws acm request-certificate \
+     --domain-name yourdomain.com \
+     --subject-alternative-names www.yourdomain.com \
+     --validation-method DNS \
+     --region us-east-1
+   ```
+
+2. **Validate Certificate**: Add DNS records provided by ACM
+
+3. **Update CDK Stack**: Modify `infra/lib/infra-stack.ts`:
+   ```typescript
+   certificate: acm.Certificate.fromCertificateArn(this, 'Certificate', 'arn:aws:acm:...'),
+   domainNames: ['yourdomain.com', 'www.yourdomain.com'],
+   ```
+
+4. **Add Route 53 Records**: Point your domain to CloudFront
+
+---
+
+## 📝 Deployment History
+
+- **Deployed**: 2026-03-06 14:49:28 UTC
+- **Stack Status**: CREATE_COMPLETE
+- **Deployment Time**: 363.74 seconds (~6 minutes)
+- **Resources Created**: 16
+- **Deployment ID**: React-Landing-Page-Template-1772807429
+
+---
+
+## 🐛 Troubleshooting
+
+### Website Not Loading
+
+1. Check CloudFront distribution status:
+   ```bash
+   aws cloudfront get-distribution --id E2RVURZ17HUHBS \
+     --query 'Distribution.Status'
+   ```
+   Status should be "Deployed"
+
+2. Verify S3 bucket has content:
+   ```bash
+   aws s3 ls s3://rlpt-react-landing-page-template-1772807429-bucket/ \
+     --region eu-west-1
+   ```
+
+### 403 Forbidden Errors
+
+- Check S3 bucket policy allows CloudFront OAI access
+- Verify `index.html` exists in the bucket root
+
+### Routing Issues (404 on Refresh)
+
+- CloudFront Function handles SPA routing
+- Verify function is attached to viewer-request event
+
+### Cache Issues
+
+Invalidate CloudFront cache:
+```bash
+aws cloudfront create-invalidation \
+  --distribution-id E2RVURZ17HUHBS \
+  --paths "/*"
+```
+
+---
+
+## 📚 Additional Resources
+
+- [AWS CloudFront Documentation](https://docs.aws.amazon.com/cloudfront/)
+- [AWS CDK Documentation](https://docs.aws.amazon.com/cdk/)
+- [React Documentation](https://react.dev/)
+
+---
+
+**Deployment completed successfully!** 🎉
