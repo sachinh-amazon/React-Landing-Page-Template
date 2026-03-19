@@ -32,3 +32,43 @@ If you need the contact form to work, you also need to create an EmailJS account
 <a href="https://www.free-css.com/assets/files/free-css-templates/preview/page234/interact/">Free-CSS.com </a>
 
 ##### Issaaf kattan
+
+## Deployment
+
+### 🚀 Live URL
+`https://d2loclybmb1x0e.cloudfront.net`
+
+This project is deployed to **AWS S3 + CloudFront** using the CDK stack **`React-Landing-Page-Template-1773954538`**.
+
+### Deploy Command
+To rebuild and redeploy the app, run:
+
+```bash
+# Install dependencies
+NODE_OPTIONS="" yarn install
+
+# Build the app
+NODE_OPTIONS="" yarn build
+
+# Sync to S3 (static assets with long-lived cache)
+aws s3 sync build/ s3://react-landing-page-template-1773954538 --delete \
+  --cache-control "max-age=31536000,public" \
+  --exclude "index.html"
+
+# Upload index.html with no-cache headers
+aws s3 cp build/index.html s3://react-landing-page-template-1773954538/index.html \
+  --cache-control "no-cache,no-store,must-revalidate"
+
+# Invalidate CloudFront cache
+aws cloudfront create-invalidation \
+  --distribution-id E3HJKWWJ17G6IO \
+  --paths "/*"
+```
+
+### Infrastructure Details
+| Resource | Value |
+|----------|-------|
+| **CloudFront URL** | `https://d2loclybmb1x0e.cloudfront.net` |
+| **S3 Bucket** | `react-landing-page-template-1773954538` |
+| **CloudFront Distribution ID** | `E3HJKWWJ17G6IO` |
+| **CDK Stack** | `React-Landing-Page-Template-1773954538` |
