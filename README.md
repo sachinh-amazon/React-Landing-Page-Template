@@ -32,3 +32,38 @@ If you need the contact form to work, you also need to create an EmailJS account
 <a href="https://www.free-css.com/assets/files/free-css-templates/preview/page234/interact/">Free-CSS.com </a>
 
 ##### Issaaf kattan
+
+## Deployment
+
+This project is deployed to **AWS (S3 + CloudFront)**.
+
+### 🌐 Live Deployment URL
+
+> **https://djvkbwvewl5we.cloudfront.net**
+
+### 🚀 Deploy Command
+
+To build and deploy the application to AWS:
+
+```bash
+# 1. Build the application
+npm run build
+
+# 2. Sync build output to S3
+aws s3 sync build/ s3://frontend-react-landing-page-template-1774086791 \
+  --delete \
+  --cache-control "public, max-age=31536000, immutable" \
+  --exclude "index.html" \
+  --exclude "asset-manifest.json"
+
+# 3. Upload index.html without long-term caching
+aws s3 cp build/index.html s3://frontend-react-landing-page-template-1774086791/index.html \
+  --cache-control "no-cache, no-store, must-revalidate"
+
+# 4. Invalidate CloudFront cache
+aws cloudfront create-invalidation \
+  --distribution-id E375DCNNDF6R6Q \
+  --paths "/*"
+```
+
+For full deployment details, see [DEPLOYMENT.md](./DEPLOYMENT.md).
