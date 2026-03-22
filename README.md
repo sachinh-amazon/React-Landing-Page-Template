@@ -32,3 +32,25 @@ If you need the contact form to work, you also need to create an EmailJS account
 <a href="https://www.free-css.com/assets/files/free-css-templates/preview/page234/interact/">Free-CSS.com </a>
 
 ##### Issaaf kattan
+
+## Deployment
+
+This project is deployed to AWS using S3 and CloudFront.
+
+### Live Deployment URL
+
+`https://d22a4b3pmt7ka3.cloudfront.net`
+
+### Deploy Command
+
+To build and deploy this project to AWS, run:
+
+```bash
+npm run build && aws s3 sync build/ s3://frontendstack-react-landing-pag-sitebucket397a1860-unn5a1hd6efp --delete && aws cloudfront create-invalidation --distribution-id E2HQASW8XB28C5 --paths "/*"
+```
+
+### AWS Resources
+
+- **S3 Bucket:** `frontendstack-react-landing-pag-sitebucket397a1860-unn5a1hd6efp`
+- **CloudFront Distribution ID:** `E2HQASW8XB28C5`
+- **CloudFormation Stack:** `FrontendStack-React-Landing-Page-Template-1774211860`
