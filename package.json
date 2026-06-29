@@ -2,9 +2,9 @@
   "name": "landingpage-react-template",
   "private": true,
   "dependencies": {
-    "@testing-library/jest-dom": "^4.2.4",
-    "@testing-library/react": "^9.3.2",
-    "@testing-library/user-event": "^7.1.2",
+    "@aws-blocks/blocks": "^0.0.1",
+    "aws-cdk-lib": "^2.170.0",
+    "constructs": "^10.4.2",
     "emailjs-com": "^2.6.4",
     "react": "^17.0.1",
     "react-dom": "^17.0.1",
@@ -21,7 +21,9 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "sandbox": "npx cdk deploy --all --require-approval never",
+    "sandbox:destroy": "npx cdk destroy --all"
   },
   "eslintConfig": {
     "extends": "react-app",
@@ -42,6 +44,9 @@
     ]
   },
   "devDependencies": {
-    "@playwright/test": "^1.57.0"
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.24.0",
+    "tsx": "^4.19.0"
   }
 }
